@@ -47,14 +47,14 @@ jobs:
 
       - name: 重命名
         run: |
-          cp android/app/build/outputs/apk/github/release/app-github-release.apk OracleMatch.apk
+          cp android/app/build/outputs/apk/github/release/app-github-release.apk OracleMatch_latest.apk
 
       - name: 保存为构建产物
         uses: actions/upload-artifact@v4
         with:
           name: OracleMatch-android
           path: |
-            OracleMatch.apk
+            OracleMatch_latest.apk
 
       - name: 发布到 Releases（APK，可直接下载）
         env:
@@ -64,13 +64,13 @@ jobs:
           awk '/^[[:space:]]*#/{n++} n==1' version-history.md > latest-notes.md
           VERSION=$(grep -oE '[vV][0-9]+(\.[0-9]+)*' latest-notes.md | head -1)
           {
-            echo "第 ${{ github.run_number }} 次构建。手机下载 OracleMatch.apk 安装即可离线使用。"
+            echo "第 ${{ github.run_number }} 次构建。手机下载 OracleMatch_latest.apk 安装即可离线使用。"
             echo
             cat latest-notes.md
           } > release-notes.md
 
           gh release delete apk-latest --cleanup-tag -y || true
-          gh release create apk-latest OracleMatch.apk \
+          gh release create apk-latest OracleMatch_latest.apk \
             --title "甲骨文配对 ${VERSION:-（最新）}" \
             --notes-file release-notes.md \
             --latest
