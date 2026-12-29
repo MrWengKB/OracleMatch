@@ -1,4 +1,4 @@
-name: 构建安卓 APK 和 AAB
+name: 构建安卓 APK
 
 on:
   push:
@@ -37,18 +37,17 @@ jobs:
             echo "没有设置 Secrets，使用仓库里的公开密钥"
           fi
 
-      - name: 编译 APK 和 AAB
+      - name: 编译 APK
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle assembleGithubRelease bundlePlayRelease --no-daemon
+        run: gradle assembleGithubRelease --no-daemon
 
       - name: 重命名
         run: |
           cp android/app/build/outputs/apk/github/release/app-github-release.apk OracleMatch.apk
-          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab OracleMatch.aab
 
       - name: 保存为构建产物
         uses: actions/upload-artifact@v4
@@ -56,9 +55,8 @@ jobs:
           name: OracleMatch-android
           path: |
             OracleMatch.apk
-            OracleMatch.aab
 
-      - name: 发布到 Releases（APK、AAB 分开，可直接下载）
+      - name: 发布到 Releases（APK，可直接下载）
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -66,13 +64,13 @@ jobs:
           awk '/^[[:space:]]*#/{n++} n==1' version-history.md > latest-notes.md
           VERSION=$(grep -oE '[vV][0-9]+(\.[0-9]+)*' latest-notes.md | head -1)
           {
-            echo "第 ${{ github.run_number }} 次构建。手机下载 OracleMatch.apk 安装即可离线使用；OracleMatch.aab 用于上传 Google Play（Play 版不含自带的检查更新，由 Play 商店负责更新）。"
+            echo "第 ${{ github.run_number }} 次构建。手机下载 OracleMatch.apk 安装即可离线使用。"
             echo
             cat latest-notes.md
           } > release-notes.md
 
           gh release delete apk-latest --cleanup-tag -y || true
-          gh release create apk-latest OracleMatch.apk OracleMatch.aab \
+          gh release create apk-latest OracleMatch.apk \
             --title "甲骨文配对 ${VERSION:-（最新）}" \
             --notes-file release-notes.md \
             --latest
